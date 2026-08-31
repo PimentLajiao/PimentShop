@@ -1,0 +1,36 @@
+home.title: Nos piments
+product.view_details: Voir la fiche
+product.back_to_list: Retour aux produits
+nav.cart: Panier
+cart.quantity: Quantité
+cart.add_to_cart: Ajouter au panier
+cart.added: Produit ajouté au panier.
+cart.title: Mon panier
+cart.empty: Votre panier est vide.
+cart.product: Produit
+cart.unit_price: Prix unitaire
+cart.subtotal: Sous-total
+cart.total: Total
+cart.clear: Vider le panier
+cart.cleared: Le panier a été vidé.
+nav.admin: Admin
+nav.login: Connexion
+nav.logout: Déconnexion
+login.title: Connexion
+login.username: Nom d'utilisateur
+login.password: Mot de passe
+login.submit: Se connecter
+admin.product.index.title: Gestion des produits
+admin.product.new: Nouveau produit
+admin.product.edit: Modifier
+admin.product.delete: Supprimer
+admin.product.actions: Actions
+admin.product.save: Enregistrer
+admin.product.confirm_delete: Supprimer ce produit ?
+admin.product.created: Produit créé.
+admin.product.updated: Produit modifié.
+admin.product.deleted: Produit supprimé.
+admin.product.name: Nom
+admin.product.description: Description
+admin.product.price: Prix
+admin.product.image: Image

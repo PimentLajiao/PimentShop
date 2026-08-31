@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'login.title'|trans }} - PimentShop{% endblock %}
+
+{% block body %}
+    <div class="container py-5" style="max-width: 420px;">
+        <h1 class="fw-bold mb-4">{{ 'login.title'|trans }}</h1>
+
+        {% if error %}
+            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        {% endif %}
+
+        <form method="post">
+            <div class="mb-3">
+                <label for="username" class="form-label">{{ 'login.username'|trans }}</label>
+                <input type="text" id="username" name="_username" value="{{ last_username }}" class="form-control" autofocus required>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">{{ 'login.password'|trans }}</label>
+                <input type="password" id="password" name="_password" class="form-control" required>
+            </div>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <button type="submit" class="btn btn-primary w-100">{{ 'login.submit'|trans }}</button>
+        </form>
+    </div>
+{% endblock %}

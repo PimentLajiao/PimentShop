@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'cart.title'|trans }} - PimentShop{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <h1 class="fw-bold mb-4">{{ 'cart.title'|trans }}</h1>
+
+        {% if items is empty %}
+            <p class="fs-5">{{ 'cart.empty'|trans }}</p>
+            <a href="{{ path('app_home') }}" class="btn btn-primary">{{ 'product.back_to_list'|trans }}</a>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>{{ 'cart.product'|trans }}</th>
+                            <th class="text-end">{{ 'cart.unit_price'|trans }}</th>
+                            <th class="text-end">{{ 'cart.quantity'|trans }}</th>
+                            <th class="text-end">{{ 'cart.subtotal'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td style="width: 80px;">
+                                    <img src="{{ vich_uploader_asset(item.product, 'imageFile') }}" alt="{{ item.product.name }}" class="rounded" width="64" height="64" style="object-fit: cover;">
+                                </td>
+                                <td>
+                                    <a href="{{ path('product_details', { id: item.product.id }) }}" class="text-decoration-none text-body fw-semibold">{{ item.product.name }}</a>
+                                </td>
+                                <td class="text-end">{{ item.product.price|format_currency('EUR', {}, app.request.locale) }}</td>
+                                <td class="text-end">{{ item.quantity }}</td>
+                                <td class="text-end fw-semibold">{{ item.subtotal|format_currency('EUR', {}, app.request.locale) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4" class="text-end fs-5 fw-bold">{{ 'cart.total'|trans }}</td>
+                            <td class="text-end fs-5 fw-bold text-primary">{{ total|format_currency('EUR', {}, app.request.locale) }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <form method="post" action="{{ path('cart_clear') }}" class="mt-3">
+                <input type="hidden" name="_token" value="{{ csrf_token('cart_clear') }}">
+                <button type="submit" class="btn btn-outline-primary">{{ 'cart.clear'|trans }}</button>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

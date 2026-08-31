@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'admin.product.index.title'|trans }} - PimentShop{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="fw-bold mb-0">{{ 'admin.product.index.title'|trans }}</h1>
+            <a href="{{ path('admin_product_new') }}" class="btn btn-primary">{{ 'admin.product.new'|trans }}</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>{{ 'cart.product'|trans }}</th>
+                        <th class="text-end">{{ 'cart.unit_price'|trans }}</th>
+                        <th class="text-end">{{ 'admin.product.actions'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td style="width: 80px;">
+                                <img src="{{ vich_uploader_asset(product, 'imageFile') }}" alt="{{ product.name }}" class="rounded" width="64" height="64" style="object-fit: cover;">
+                            </td>
+                            <td>{{ product.name }}</td>
+                            <td class="text-end">{{ product.price|format_currency('EUR', {}, app.request.locale) }}</td>
+                            <td class="text-end">
+                                <a href="{{ path('admin_product_edit', { id: product.id }) }}" class="btn btn-sm btn-outline-primary">{{ 'admin.product.edit'|trans }}</a>
+                                <form method="post" action="{{ path('admin_product_delete', { id: product.id }) }}" class="d-inline" onsubmit="return confirm('{{ 'admin.product.confirm_delete'|trans }}');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('admin_product_delete_' ~ product.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">{{ 'admin.product.delete'|trans }}</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

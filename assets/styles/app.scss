@@ -4,6 +4,12 @@ $body-bg: #f4efec;
 $body-color: #2b2118;
 $card-bg: #fff;
 
+// Form fields default to $body-bg (our beige page background), which made
+// them blend into the page. Give them an explicit white background and a
+// darker, clearly visible border.
+$input-bg: #fff;
+$input-border-color: #adb5bd;
+
 $border-radius: 0.6rem;
 $border-radius-lg: 0.85rem;
 $card-border-width: 0;
