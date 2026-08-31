@@ -67,6 +67,76 @@
    - Site : http://localhost:8080
    - Mailpit (emails interceptés en dev) : http://localhost:8025
 
+## Tests
+
+Les tests (PHPUnit, unitaires et fonctionnels) se lancent dans le conteneur PHP :
+
+```bash
+make inphp
+php bin/phpunit
+```
+
+Pour lancer un seul fichier de test :
+
+```bash
+php bin/phpunit tests/Service/CartServiceTest.php
+```
+
+Les tests fonctionnels (ex. `tests/Controller/HomeControllerTest.php`,
+`tests/Controller/ProductApiTest.php`) démarrent le kernel Symfony et exécutent de vraies requêtes
+HTTP contre **la même base de données que le dev** (`DATABASE_URL` dans `.env.test` pointe
+volontairement sur `app`, comme `.env.dev` ; `dbname_suffix` est désactivé pour l'environnement
+`test` dans `config/packages/doctrine.yaml` pour éviter la redirection habituelle vers
+`app_test`). Ces tests sont en lecture seule : ils n'altèrent pas les données de démo.
+
+## API
+
+Le point d'API `GET /api/products` renvoie l'intégralité des produits au format JSON (API
+Platform). Il est protégé par une clé API : elle doit être passée dans l'en-tête `X-API-KEY`,
+sinon la requête renvoie `401 Unauthorized`.
+
+La clé est définie par la variable d'environnement `API_KEY` (voir `.env` ; à surcharger dans
+`.env.local` en dehors d'un usage local).
+
+```bash
+curl -H "Accept: application/json" \
+     -H "X-API-KEY: <valeur de API_KEY>" \
+     http://localhost:8080/api/products
+```
+
+Réponse (extrait) :
+
+```json
+[
+    {
+        "id": 69,
+        "name": "Piment d'Espelette",
+        "description": "Originaire du Pays basque (France)...",
+        "price": 1.99
+    }
+]
+```
+
+La documentation interactive (Swagger UI) est disponible sur http://localhost:8080/api — elle
+nécessite aussi l'en-tête `X-API-KEY` pour tester les requêtes depuis l'interface.
+
+## Export CSV
+
+La commande `app:products:export-csv` exporte l'ensemble des produits au format CSV
+(`id,name,slug,description,price`), dans le conteneur PHP :
+
+```bash
+make inphp
+php bin/console app:products:export-csv
+```
+
+Par défaut, le fichier est écrit dans `products.csv` (à la racine du projet). Un chemin de
+sortie peut être passé en argument (le dossier cible doit déjà exister) :
+
+```bash
+php bin/console app:products:export-csv var/produits.csv
+```
+
 ## Commandes utiles
 
 | Commande      | Description                                  |
