@@ -1,0 +1,50 @@
+// Brand palette — overrides Bootstrap variables before importing it.
+$primary: #8c1015;
+$body-bg: #f4efec;
+$body-color: #2b2118;
+$card-bg: #fff;
+
+// Form fields default to $body-bg (our beige page background), which made
+// them blend into the page. Give them an explicit white background and a
+// darker, clearly visible border.
+$input-bg: #fff;
+$input-border-color: #adb5bd;
+
+$border-radius: 0.6rem;
+$border-radius-lg: 0.85rem;
+$card-border-width: 0;
+
+@import "~bootstrap/scss/bootstrap";
+
+body {
+    min-height: 100vh;
+}
+
+// Force white button text: keep it deterministic instead of relying on
+// Bootstrap's automatic contrast pick, which can land on black for mid-tone reds.
+.btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-color: #fff;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.product-card {
+    overflow: hidden;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.08);
+    }
+}
+
+.product-card-img {
+    height: 220px;
+    object-fit: cover;
+}

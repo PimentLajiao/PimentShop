@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ (product.id ? 'admin.product.edit' : 'admin.product.new')|trans }} - PimentShop{% endblock %}
+
+{% block body %}
+    <div class="container py-5" style="max-width: 600px;">
+        <h1 class="fw-bold mb-4">{{ (product.id ? 'admin.product.edit' : 'admin.product.new')|trans }}</h1>
+
+        {{ form_start(form) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.description) }}
+            {{ form_row(form.price) }}
+            {{ form_row(form.imageFile) }}
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">{{ 'admin.product.save'|trans }}</button>
+                <a href="{{ path('admin_product_index') }}" class="btn btn-outline-secondary">{{ 'product.back_to_list'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

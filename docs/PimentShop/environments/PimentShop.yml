@@ -1,0 +1,7 @@
+name: PimentShop
+variables:
+  - name: baseUrl
+    value: http://localhost:8080/api
+  - secret: true
+    name: apiKey
+    description: ""

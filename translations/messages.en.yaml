@@ -1,0 +1,44 @@
+home.title: Our peppers
+product.view_details: View details
+product.back_to_list: Back to products
+nav.cart: Cart
+cart.quantity: Quantity
+cart.add_to_cart: Add to cart
+cart.added: Product added to cart.
+cart.title: My cart
+cart.empty: Your cart is empty.
+cart.product: Product
+cart.unit_price: Unit price
+cart.subtotal: Subtotal
+cart.total: Total
+cart.clear: Clear cart
+cart.cleared: The cart has been cleared.
+cart.update: Update
+cart.updated: Quantity updated.
+cart.remove: Remove
+cart.removed: Product removed from cart.
+nav.admin: Admin
+nav.login: Login
+nav.logout: Logout
+login.title: Login
+login.username: Username
+login.password: Password
+login.submit: Sign in
+admin.product.index.title: Manage products
+admin.product.new: New product
+admin.product.edit: Edit
+admin.product.delete: Delete
+admin.product.actions: Actions
+admin.product.save: Save
+admin.product.confirm_delete: Delete this product?
+admin.product.created: Product created.
+admin.product.updated: Product updated.
+admin.product.deleted: Product deleted.
+admin.product.name: Name
+admin.product.description: Description
+admin.product.price: Price
+admin.product.image: Image
+admin.product.export_csv: Export as CSV
+admin.product.export_queued: CSV export queued, it will be available for download shortly.
+admin.product.download_export: Download last export
+admin.product.export_not_available: No CSV export available yet.
