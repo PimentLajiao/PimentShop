@@ -15,52 +15,31 @@
    cd PimentShop
    ```
 
-2. Démarrer les conteneurs Docker (PHP, Nginx, PostgreSQL, Mailpit) :
+2. Tout installer en une commande (conteneurs, dépendances PHP, schéma de base de données,
+   fixtures, transport Messenger, dépendances et build front) :
 
    ```bash
-   make up
+   make init
    ```
 
-3. Installer les dépendances PHP :
+   Cette commande enchaîne :
 
    ```bash
-   make inphp
-   composer install
-   ```
-
-4. Créer le schéma de base de données :
-
-   ```bash
-   php bin/console doctrine:migrations:migrate
-   ```
-
-5. Charger les fixtures (données de démo : 12 produits) :
-
-   ```bash
-   php bin/console doctrine:fixtures:load
-   exit
-   ```
-
-6. Installer et compiler les dépendances front (depuis l'hôte) :
-
-   ```bash
+   docker compose up -d
+   docker compose exec php composer install
+   docker compose exec php php bin/console doctrine:migrations:migrate --no-interaction
+   docker compose exec php php bin/console doctrine:fixtures:load --no-interaction
+   docker compose exec php php bin/console messenger:setup-transports --no-interaction
    npm install
    npm run build
    ```
 
-   Pendant le développement, préférer :
+   L'initialisation du transport Messenger (table `messenger_messages`, non gérée par les
+   migrations) n'est pas optionnelle : sans elle, l'export CSV asynchrone depuis l'admin (voir
+   plus bas) échoue au premier déclenchement.
 
-   ```bash
-   npm run watch
-   ```
-
-7. (Optionnel) Initialiser le transport Messenger (table `messenger_messages`, non gérée par les migrations) :
-
-   ```bash
-   make inphp
-   php bin/console messenger:setup-transports
-   exit
-   ```
+   Pendant le développement, préférer `npm run watch` à `npm run build` pour recompiler les
+   assets à la volée.
 
 ## Lancer le projet
 
@@ -71,7 +50,7 @@ make up
 ```
 
 - Site : http://localhost:8080
-- Mailpit (emails interceptés en dev) : http://localhost:8025
+- Mailpit (emails interceptés en dev) : http://localhost:8025 (non utilisé ici)
 
 Pour arrêter les conteneurs :
 
@@ -94,12 +73,23 @@ Pour lancer un seul fichier de test :
 php bin/phpunit tests/Service/CartServiceTest.php
 ```
 
-Les tests fonctionnels (ex. `tests/Controller/HomeControllerTest.php`,
-`tests/Controller/ProductApiTest.php`) démarrent le kernel Symfony et exécutent de vraies requêtes
-HTTP contre **la même base de données que le dev** (`DATABASE_URL` dans `.env.test` pointe
-volontairement sur `app`, comme `.env.dev` ; `dbname_suffix` est désactivé pour l'environnement
-`test` dans `config/packages/doctrine.yaml` pour éviter la redirection habituelle vers
-`app_test`). Ces tests sont en lecture seule : ils n'altèrent pas les données de démo.
+### Liste des tests
+
+| Fichier | Test | Vérifie |
+|---|---|---|
+| `tests/Service/CartServiceTest.php` | `testTotalSumsSubtotalsOfEveryCartLine` | Le total du panier est la somme correcte des sous-totaux (prix × quantité) de chaque ligne |
+| `tests/Service/CartServiceTest.php` | `testTotalIsZeroWhenCartIsEmpty` | Le total d'un panier vide est `0` |
+| `tests/Controller/HomeControllerTest.php` | `testHomepageRespondsSuccessfullyAndDisplaysEveryProduct` | La page d'accueil répond `200` et affiche autant de fiches produit qu'il y a de produits en base |
+| `tests/Controller/ProductApiTest.php` | `testProductsEndpointReturnsAllProductsWithAValidApiKey` | `GET /api/products` avec une clé API valide répond `200` et renvoie tous les produits de la base |
+| `tests/Controller/ProductApiTest.php` | `testProductsEndpointIsNotAccessibleWithoutAnApiKey` | `GET /api/products` sans en-tête `X-API-KEY` répond `401` |
+| `tests/Controller/ProductApiTest.php` | `testProductsEndpointIsNotAccessibleWithAnInvalidApiKey` | `GET /api/products` avec une clé API invalide répond `401` |
+
+Les tests fonctionnels (`HomeControllerTest`, `ProductApiTest`) démarrent le kernel Symfony et
+exécutent de vraies requêtes HTTP contre **la même base de données que le dev** (`DATABASE_URL`
+dans `.env.test` pointe volontairement sur `app`, comme `.env.dev` ; `dbname_suffix` est
+désactivé pour l'environnement `test` dans `config/packages/doctrine.yaml` pour éviter la
+redirection habituelle vers `app_test`). Ces tests sont en lecture seule : ils n'altèrent pas
+les données de démo.
 
 ## API
 
@@ -132,6 +122,13 @@ Réponse (extrait) :
 La documentation interactive (Swagger UI) est disponible sur http://localhost:8080/api — elle
 nécessite aussi l'en-tête `X-API-KEY` pour tester les requêtes depuis l'interface.
 
+### Tester l'API avec Bruno
+
+Une collection [Bruno](https://www.usebruno.com/) est disponible dans `docs/PimentShop/`, pour
+tester l'API de façon plus visuelle qu'en ligne de commande. Après l'avoir ouverte dans Bruno,
+renseigne la valeur de la clé dans le champ secret `apiKey` de l'environnement
+"PimentShop" (Bruno > environnement > variables secrètes) avant d'exécuter la requête.
+
 ## Export CSV
 
 ### En ligne de commande
@@ -163,17 +160,24 @@ message reste en attente indéfiniment et le lien "Télécharger le dernier expo
 jamais :
 
 ```bash
-make inphp
-php bin/console messenger:consume async
+make messenger
 ```
 
 Une fois le message consommé, le fichier est écrit dans `var/exports/products.csv` et le
 bouton "Télécharger le dernier export" apparaît sur la page de gestion des produits.
 
+## Documentation
+
+Le schéma des relations entre entités (format Mermaid) est disponible dans
+[`docs/mermaid/entity-relationship-diagram.md`](docs/mermaid/entity-relationship-diagram.md).
+
 ## Commandes utiles
 
-| Commande      | Description                                  |
-|---------------|-----------------------------------------------|
-| `make up`     | Démarre les conteneurs Docker                 |
-| `make down`   | Arrête les conteneurs Docker                  |
-| `make inphp`  | Ouvre un shell dans le conteneur PHP           |
+| Commande                       | Description                                                        |
+|---------------------------------|---------------------------------------------------------------------|
+| `make up`                       | Démarre les conteneurs Docker                                      |
+| `make down`                     | Arrête les conteneurs Docker                                       |
+| `make inphp`                    | Ouvre un shell dans le conteneur PHP                                |
+| `make init`                     | Installe le projet de A à Z (voir "Installation")                  |
+| `make console cmd="..."`        | Exécute une commande `bin/console`, ex. `make console cmd="cache:clear"` |
+| `make messenger`                | Lance le worker Messenger (`messenger:consume async`)              |
