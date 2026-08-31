@@ -13,6 +13,10 @@ cart.subtotal: Subtotal
 cart.total: Total
 cart.clear: Clear cart
 cart.cleared: The cart has been cleared.
+cart.update: Update
+cart.updated: Quantity updated.
+cart.remove: Remove
+cart.removed: Product removed from cart.
 nav.admin: Admin
 nav.login: Login
 nav.logout: Logout

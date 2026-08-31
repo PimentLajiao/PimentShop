@@ -34,6 +34,32 @@ final class CartService
         $session->set(self::SESSION_KEY, $cart);
     }
 
+    public function updateQuantity(int $productId, int $quantity): void
+    {
+        $quantity = max(self::MIN_QUANTITY, min(self::MAX_QUANTITY, $quantity));
+
+        $session = $this->requestStack->getSession();
+        $cart = $session->get(self::SESSION_KEY, []);
+
+        if (!\array_key_exists($productId, $cart)) {
+            return;
+        }
+
+        $cart[$productId] = $quantity;
+
+        $session->set(self::SESSION_KEY, $cart);
+    }
+
+    public function remove(int $productId): void
+    {
+        $session = $this->requestStack->getSession();
+        $cart = $session->get(self::SESSION_KEY, []);
+
+        unset($cart[$productId]);
+
+        $session->set(self::SESSION_KEY, $cart);
+    }
+
     public function clear(): void
     {
         $this->requestStack->getSession()->remove(self::SESSION_KEY);

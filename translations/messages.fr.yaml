@@ -13,6 +13,10 @@ cart.subtotal: Sous-total
 cart.total: Total
 cart.clear: Vider le panier
 cart.cleared: Le panier a été vidé.
+cart.update: Mettre à jour
+cart.updated: Quantité mise à jour.
+cart.remove: Retirer
+cart.removed: Produit retiré du panier.
 nav.admin: Admin
 nav.login: Connexion
 nav.logout: Déconnexion

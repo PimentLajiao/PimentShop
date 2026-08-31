@@ -19,10 +19,12 @@
                             <th class="text-end">{{ 'cart.unit_price'|trans }}</th>
                             <th class="text-end">{{ 'cart.quantity'|trans }}</th>
                             <th class="text-end">{{ 'cart.subtotal'|trans }}</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for item in items %}
+                            {% set update_form = update_forms[item.product.id] %}
                             <tr>
                                 <td style="width: 80px;">
                                     <img src="{{ vich_uploader_asset(item.product, 'imageFile') }}" alt="{{ item.product.name }}" class="rounded" width="64" height="64" style="object-fit: cover;">
@@ -31,8 +33,18 @@
                                     <a href="{{ path('product_details', { slug: item.product.slug }) }}" class="text-decoration-none text-body fw-semibold">{{ item.product.name }}</a>
                                 </td>
                                 <td class="text-end">{{ item.product.price|format_currency('EUR', {}, app.request.locale) }}</td>
-                                <td class="text-end">{{ item.quantity }}</td>
+                                <td class="text-end">
+                                    {{ form_start(update_form, { attr: { class: 'd-inline-flex align-items-center gap-2 justify-content-end' } }) }}
+                                        {{ form_widget(update_form.quantity, { attr: { class: 'form-select form-select-sm w-auto' } }) }}
+                                        {{ form_widget(update_form.submit, { attr: { class: 'btn btn-sm btn-outline-primary' } }) }}
+                                    {{ form_end(update_form) }}
+                                </td>
                                 <td class="text-end fw-semibold">{{ item.subtotal|format_currency('EUR', {}, app.request.locale) }}</td>
+                                <td class="text-end">
+                                    {{ form_start(remove_forms[item.product.id]) }}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">{{ 'cart.remove'|trans }}</button>
+                                    {{ form_end(remove_forms[item.product.id]) }}
+                                </td>
                             </tr>
                         {% endfor %}
                     </tbody>
@@ -40,6 +52,7 @@
                         <tr>
                             <td colspan="4" class="text-end fs-5 fw-bold">{{ 'cart.total'|trans }}</td>
                             <td class="text-end fs-5 fw-bold text-primary">{{ total|format_currency('EUR', {}, app.request.locale) }}</td>
+                            <td></td>
                         </tr>
                     </tfoot>
                 </table>
