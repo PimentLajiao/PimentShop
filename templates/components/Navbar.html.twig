@@ -1,0 +1,42 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{{ path('app_home') }}">PimentShop</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        {{ this.locale|upper }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        {% for supportedLocale in supportedLocales %}
+                            <li>
+                                <a class="dropdown-item{{ supportedLocale == this.locale ? ' active' : '' }}" href="{{ path('app_locale_switch', { locale: supportedLocale }) }}">
+                                    {{ supportedLocale|upper }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" aria-label="{{ 'nav.cart'|trans }}">
+                        <span class="position-relative d-inline-block">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2.5 3.5h2l1.6 9.6a2 2 0 0 0 2 1.7h8.3a2 2 0 0 0 2-1.6l1.3-6.7H6.2"/>
+                                <circle cx="9" cy="19.5" r="1.4"/>
+                                <circle cx="17" cy="19.5" r="1.4"/>
+                            </svg>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary">
+                                {{ this.cartCount }}
+                            </span>
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
