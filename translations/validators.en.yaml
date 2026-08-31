@@ -1,1 +1,2 @@
 product.name_already_used: A product with this name already exists.
+product.name_too_long: 'The name cannot be longer than {{ limit }} characters.'

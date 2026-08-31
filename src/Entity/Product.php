@@ -10,6 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
@@ -30,6 +31,7 @@ class Product
 
     #[ORM\Column(length: 255)]
     #[Groups(['product:read'])]
+    #[Assert\Length(max: 255, maxMessage: 'product.name_too_long')]
     private ?string $name = null;
 
     #[ORM\Column(length: 255, unique: true, nullable: true)]

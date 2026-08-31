@@ -77,8 +77,8 @@ final class CartService
         }
 
         $products = $this->productRepository->findBy(['id' => array_keys($cart)]);
-
         $items = [];
+
         foreach ($products as $product) {
             $quantity = $cart[$product->getId()];
             $items[] = [

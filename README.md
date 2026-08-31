@@ -197,6 +197,18 @@ sous direction technique constante plutôt qu'en génération automatique laiss�
 - Le choix des données exposées par l'API et par l'export CSV : c'est une décision volontaire
   de ma part de ne pas y inclure le `slug` ni l'image du produit (détails internes non
   pertinents pour un consommateur externe de ces deux fonctionnalités), pas une omission.
+- La gestion des slugs (URLs propres pour les fiches produit) de bout en bout : choix de
+  `symfony/string` pour la génération, et exigence d'une contrainte d'unicité métier (deux
+  produits ne peuvent pas partager le même nom, donc le même slug), imposée avant que
+  n'importe qui d'autre s'en serve.
+- La gestion de l'erreur de longueur sur le nom produit : la colonne SQL est limitée à 255
+  caractères, j'ai exigé qu'une contrainte de validation équivalente existe côté formulaire
+  pour ne jamais laisser une erreur SQL brute remonter à l'utilisateur.
+- La gestion des secrets (mot de passe admin, clé API) : passés par variable d'environnement
+  plutôt qu'en dur dans le code, avec `.env.local` comme mécanisme de
+  surcharge pour tout ce qui dépasse un usage local, et une comparaison en temps constant
+  (`hash_equals()`) pour la vérification de la clé API afin d'éviter une attaque par mesure de
+  timing.
 
 **Ce que j'ai fait corriger, avec des exemples concrets :**
 - Des formulaires HTML écrits à la main dans les templates avec une gestion CSRF manuelle
@@ -208,8 +220,6 @@ sous direction technique constante plutôt qu'en génération automatique laiss�
   réécriture en commande *invokable* (`__invoke()` + attributs `#[Argument]`).
 - Un export CSV fait à la main avec `fputcsv` : j'ai imposé l'usage de la librairie
   `league/csv`, plus robuste et idiomatique.
-- Une contrainte métier manquante (deux produits pouvaient avoir le même nom, donc le même
-  slug) : j'ai fait ajouter la validation d'unicité correspondante.
 - Une convention locale non respectée (le séparateur CSV `,` au lieu du `;` utilisé par Excel
   en France).
 
