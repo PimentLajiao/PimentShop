@@ -4,11 +4,14 @@ namespace App\Controller\Admin;
 
 use App\Entity\Product;
 use App\Form\ProductType;
+use App\Message\ExportProductsCsvMessage;
 use App\Repository\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -17,11 +20,37 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class ProductController extends AbstractController
 {
     #[Route('', name: 'index')]
-    public function index(ProductRepository $productRepository): Response
-    {
+    public function index(
+        ProductRepository $productRepository,
+        #[Autowire('%app.product_csv_export_path%')] string $exportPath,
+    ): Response {
         return $this->render('admin/product/index.html.twig', [
             'products' => $productRepository->findAllOrderedByName(),
+            'export_available' => is_file($exportPath),
         ]);
+    }
+
+    #[Route('/export-csv', name: 'export_csv', methods: ['POST'])]
+    public function exportCsv(Request $request, MessageBusInterface $bus): Response
+    {
+        if ($this->isCsrfTokenValid('admin_product_export_csv', $request->request->get('_token'))) {
+            $bus->dispatch(new ExportProductsCsvMessage());
+            $this->addFlash('success', 'admin.product.export_queued');
+        }
+
+        return $this->redirectToRoute('admin_product_index');
+    }
+
+    #[Route('/export-csv/download', name: 'export_csv_download')]
+    public function downloadCsvExport(#[Autowire('%app.product_csv_export_path%')] string $exportPath): Response
+    {
+        if (!is_file($exportPath)) {
+            $this->addFlash('danger', 'admin.product.export_not_available');
+
+            return $this->redirectToRoute('admin_product_index');
+        }
+
+        return $this->file($exportPath, 'products.csv');
     }
 
     #[Route('/new', name: 'new', methods: ['GET', 'POST'])]

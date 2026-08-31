@@ -6,7 +6,16 @@
     <div class="container py-5">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="fw-bold mb-0">{{ 'admin.product.index.title'|trans }}</h1>
-            <a href="{{ path('admin_product_new') }}" class="btn btn-primary">{{ 'admin.product.new'|trans }}</a>
+            <div class="d-flex gap-2">
+                {% if export_available %}
+                    <a href="{{ path('admin_product_export_csv_download') }}" class="btn btn-outline-primary">{{ 'admin.product.download_export'|trans }}</a>
+                {% endif %}
+                <form method="post" action="{{ path('admin_product_export_csv') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin_product_export_csv') }}">
+                    <button type="submit" class="btn btn-outline-primary">{{ 'admin.product.export_csv'|trans }}</button>
+                </form>
+                <a href="{{ path('admin_product_new') }}" class="btn btn-primary">{{ 'admin.product.new'|trans }}</a>
+            </div>
         </div>
 
         <div class="table-responsive">

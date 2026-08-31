@@ -26,10 +26,22 @@
    ```bash
    make inphp
    composer install
+   ```
+
+4. Créer le schéma de base de données :
+
+   ```bash
+   php bin/console doctrine:migrations:migrate
+   ```
+
+5. Charger les fixtures (données de démo : 12 produits) :
+
+   ```bash
+   php bin/console doctrine:fixtures:load
    exit
    ```
 
-4. Installer et compiler les dépendances front (depuis l'hôte) :
+6. Installer et compiler les dépendances front (depuis l'hôte) :
 
    ```bash
    npm install
@@ -42,30 +54,30 @@
    npm run watch
    ```
 
-5. Créer le schéma de base de données :
-
-   ```bash
-   make inphp
-   php bin/console doctrine:migrations:migrate
-   ```
-
-6. (Optionnel) Charger les fixtures :
-
-   ```bash
-   php bin/console doctrine:fixtures:load
-   ```
-
 7. (Optionnel) Initialiser le transport Messenger (table `messenger_messages`, non gérée par les migrations) :
 
    ```bash
+   make inphp
    php bin/console messenger:setup-transports
    exit
    ```
 
-8. Accéder à l'application :
+## Lancer le projet
 
-   - Site : http://localhost:8080
-   - Mailpit (emails interceptés en dev) : http://localhost:8025
+Une fois l'installation effectuée, au quotidien il suffit de :
+
+```bash
+make up
+```
+
+- Site : http://localhost:8080
+- Mailpit (emails interceptés en dev) : http://localhost:8025
+
+Pour arrêter les conteneurs :
+
+```bash
+make down
+```
 
 ## Tests
 
@@ -122,8 +134,10 @@ nécessite aussi l'en-tête `X-API-KEY` pour tester les requêtes depuis l'inter
 
 ## Export CSV
 
+### En ligne de commande
+
 La commande `app:products:export-csv` exporte l'ensemble des produits au format CSV
-(`id,name,slug,description,price`), dans le conteneur PHP :
+(`id,name,description,price`), dans le conteneur PHP :
 
 ```bash
 make inphp
@@ -136,6 +150,25 @@ sortie peut être passé en argument (le dossier cible doit déjà exister) :
 ```bash
 php bin/console app:products:export-csv var/produits.csv
 ```
+
+### Depuis l'admin (asynchrone)
+
+Le bouton "Exporter en CSV" de l'espace admin (`/admin/products`) déclenche le même export,
+mais en tâche de fond via Messenger : la requête ne fait que mettre un message en file
+d'attente (table `messenger_messages`) et redirige immédiatement, sans attendre la génération
+du fichier.
+
+**Un worker Messenger doit tourner** pour que l'export soit réellement traité — sans lui, le
+message reste en attente indéfiniment et le lien "Télécharger le dernier export" n'apparaît
+jamais :
+
+```bash
+make inphp
+php bin/console messenger:consume async
+```
+
+Une fois le message consommé, le fichier est écrit dans `var/exports/products.csv` et le
+bouton "Télécharger le dernier export" apparaît sur la page de gestion des produits.
 
 ## Commandes utiles
 

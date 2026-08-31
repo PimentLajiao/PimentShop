@@ -15,6 +15,7 @@ final class ProductCsvExporter
     public function export(iterable $products): string
     {
         $csv = Writer::fromString();
+        $csv->setDelimiter(';');
 
         $csv->insertOne(self::HEADER);
         $csv->insertAll($this->toRows($products));

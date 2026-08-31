@@ -8,6 +8,7 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     app.supported_locales: ['fr', 'en']
+    app.product_csv_export_path: '%kernel.project_dir%/var/exports/products.csv'
 
 services:
     # default configuration for services in *this* file

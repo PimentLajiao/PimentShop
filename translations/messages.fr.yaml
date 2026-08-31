@@ -38,3 +38,7 @@ admin.product.name: Nom
 admin.product.description: Description
 admin.product.price: Prix
 admin.product.image: Image
+admin.product.export_csv: Exporter en CSV
+admin.product.export_queued: Export CSV lancé, il sera bientôt disponible au téléchargement.
+admin.product.download_export: Télécharger le dernier export
+admin.product.export_not_available: Aucun export CSV disponible pour le moment.
