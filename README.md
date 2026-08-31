@@ -181,3 +181,38 @@ Le schéma des relations entre entités (format Mermaid) est disponible dans
 | `make init`                     | Installe le projet de A à Z (voir "Installation")                  |
 | `make console cmd="..."`        | Exécute une commande `bin/console`, ex. `make console cmd="cache:clear"` |
 | `make messenger`                | Lance le worker Messenger (`messenger:consume async`)              |
+
+## À propos de l'utilisation de Claude Code
+
+Ce projet a été développé avec l'assistance de [Claude Code](https://claude.com/claude-code),
+sous direction technique constante plutôt qu'en génération automatique laissée sans contrôle.
+
+**Ce que j'ai porté moi-même :**
+- Le choix et l'intégration des bundles et librairies du projet : VichUploaderBundle, API
+  Platform, `symfony/string` (slugs), `doctrine/doctrine-fixtures-bundle`, Bootstrap et Webpack
+  Encore.
+- Les décisions d'architecture front, notamment l'usage des Twig Components
+  (`ProductCard`, `Navbar`, `Alert`) : c'est une contrainte technique que j'ai posée, pas une
+  initiative de l'outil.
+- Le choix des données exposées par l'API et par l'export CSV : c'est une décision volontaire
+  de ma part de ne pas y inclure le `slug` ni l'image du produit (détails internes non
+  pertinents pour un consommateur externe de ces deux fonctionnalités), pas une omission.
+
+**Ce que j'ai fait corriger, avec des exemples concrets :**
+- Des formulaires HTML écrits à la main dans les templates avec une gestion CSRF manuelle
+  (`csrf_token()` / `isCsrfTokenValid()`) : j'ai demandé de généraliser l'usage du composant
+  Form de Symfony avec un objet dédié (`AddToCartType` + `AddToCartData`, puis `DeleteFormType`
+  pour les actions de suppression sans donnée à saisir).
+- Une commande console écrite avec l'ancienne syntaxe (`extends Command` + `configure()`) :
+  je l'ai renvoyé vers la documentation Symfony 7.4 à jour, ce qui a donné lieu à une
+  réécriture en commande *invokable* (`__invoke()` + attributs `#[Argument]`).
+- Un export CSV fait à la main avec `fputcsv` : j'ai imposé l'usage de la librairie
+  `league/csv`, plus robuste et idiomatique.
+- Une contrainte métier manquante (deux produits pouvaient avoir le même nom, donc le même
+  slug) : j'ai fait ajouter la validation d'unicité correspondante.
+- Une convention locale non respectée (le séparateur CSV `,` au lieu du `;` utilisé par Excel
+  en France).
+
+Cette collaboration illustre ma façon de travailler avec les outils d'IA générative : les
+utiliser pour accélérer l'exécution, tout en gardant la main sur les décisions d'architecture
+et en exerçant une revue de code rigoureuse sur ce qui est produit.
