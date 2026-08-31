@@ -5,10 +5,16 @@ namespace App\DataFixtures;
 use App\Entity\Product;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
+use Symfony\Component\String\Slugger\SluggerInterface;
 use Vich\UploaderBundle\FileAbstraction\ReplacingFile;
 
 class ProductFixtures extends Fixture
 {
+    public function __construct(
+        private readonly SluggerInterface $slugger,
+    ) {
+    }
+
     private const array PRODUCTS = [
         [
             'name' => 'Piment d\'Espelette',
@@ -89,6 +95,7 @@ class ProductFixtures extends Fixture
         foreach (self::PRODUCTS as $data) {
             $product = new Product();
             $product->setName($data['name']);
+            $product->setSlug((string) $this->slugger->slug($data['name'])->lower());
             $product->setDescription($data['description']);
             $product->setPrice($data['price']);
 

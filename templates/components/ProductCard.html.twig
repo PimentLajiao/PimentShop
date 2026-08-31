@@ -5,6 +5,6 @@
             <h5 class="card-title mb-0">{{ product.name }}</h5>
             <span class="fw-semibold text-primary text-nowrap ms-2">{{ product.price|format_currency('EUR', {}, app.request.locale) }}</span>
         </div>
-        <a href="{{ path('product_details', { id: product.id }) }}" class="btn btn-primary mt-auto">{{ 'product.view_details'|trans }}</a>
+        <a href="{{ path('product_details', { slug: product.slug }) }}" class="btn btn-primary mt-auto">{{ 'product.view_details'|trans }}</a>
     </div>
 </div>

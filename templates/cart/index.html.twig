@@ -28,7 +28,7 @@
                                     <img src="{{ vich_uploader_asset(item.product, 'imageFile') }}" alt="{{ item.product.name }}" class="rounded" width="64" height="64" style="object-fit: cover;">
                                 </td>
                                 <td>
-                                    <a href="{{ path('product_details', { id: item.product.id }) }}" class="text-decoration-none text-body fw-semibold">{{ item.product.name }}</a>
+                                    <a href="{{ path('product_details', { slug: item.product.slug }) }}" class="text-decoration-none text-body fw-semibold">{{ item.product.name }}</a>
                                 </td>
                                 <td class="text-end">{{ item.product.price|format_currency('EUR', {}, app.request.locale) }}</td>
                                 <td class="text-end">{{ item.quantity }}</td>

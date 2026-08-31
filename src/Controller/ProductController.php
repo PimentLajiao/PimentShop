@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/product', name: 'product_')]
 final class ProductController extends AbstractController
 {
-    #[Route('/{id}', name: 'details', requirements: ['id' => '\d+'])]
+    #[Route('/{slug}', name: 'details')]
     public function details(Product $product): Response
     {
         $addToCartForm = $this->createForm(AddToCartType::class, new AddToCartData(), [
